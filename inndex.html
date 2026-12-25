@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار السونار العملي | Ultrasound Practical MCQ Quiz</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter (English) & Cairo (Arabic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        arabic: ['Cairo', 'sans-serif'],
+                        english: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', 'Inter', sans-serif;
+        }
+        .font-en {
+            font-family: 'Inter', 'Cairo', sans-serif;
+        }
+        /* Smooth transitions for progress bar & buttons */
+        .timer-bar {
+            transition: width 1s linear, background-color 0.3s ease;
+        }
+        .option-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-btn:active:not(:disabled) {
+            transform: scale(0.99);
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 flex flex-col">
+
+    <!-- Main App Wrapper -->
+    <div class="w-full max-w-2xl mx-auto px-3 py-3 sm:px-4 sm:py-5 flex-1 flex flex-col">
+
+        <!-- QUIZ VIEW -->
+        <div id="quiz-view" class="flex flex-col flex-1 gap-3">
+            
+            <!-- 1. Compact Top Bar: Progress, Question Counter, Dark Mode & 60s Timer -->
+            <header class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-800 p-3 sm:px-4">
+                <div class="flex items-center justify-between gap-2">
+                    <!-- Question Number -->
+                    <div class="flex items-center gap-2">
+                        <span class="inline-flex items-center justify-center bg-blue-600 text-white text-xs sm:text-sm font-bold px-3 py-1 rounded-xl shadow-sm">
+                            سؤال <span id="current-q-num" class="mx-1 font-en">1</span> / <span id="total-q-num" class="mx-1 font-en">20</span>
+                        </span>
+                        <button id="theme-toggle" type="button" aria-label="تبديل المظهر"
+                            class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                            <!-- Sun Icon (shown in dark mode) -->
+                            <svg id="sun-icon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                            </svg>
+                            <!-- Moon Icon (shown in light mode) -->
+                            <svg id="moon-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Prominent 60-Second Countdown Timer -->
+                    <div id="timer-badge" class="flex items-center gap-1.5 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 px-3 py-1 rounded-xl font-bold text-sm sm:text-base font-en transition-colors">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span id="timer-text">60s</span>
+                    </div>
+                </div>
+
+                <!-- Thin Visual Timer Progress Bar -->
+                <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mt-2.5">
+                    <div id="timer-bar" class="timer-bar h-full bg-emerald-500 rounded-full" style="width: 100%;"></div>
+                </div>
+            </header>
+
+            <!-- 2. Main Quiz Card: Image + Question + Options -->
+            <main class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-800 p-3 sm:p-4 flex flex-col gap-3 flex-1">
+                
+                <!-- Image Container (Top) -->
+                <div class="w-full rounded-xl overflow-hidden bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center relative min-h-[190px] sm:min-h-[240px] max-h-[300px]">
+                    <img id="question-image" src="" alt="Ultrasound image"
+                        class="w-full h-full max-h-[300px] object-contain"
+                        onerror="handleImageError(this)" />
+                    
+                    <!-- Automatic Placeholder Card if image file is not added yet -->
+                    <div id="image-placeholder" class="hidden w-full h-full min-h-[190px] sm:min-h-[220px] flex flex-col items-center justify-center p-4 text-center bg-slate-900 text-slate-300">
+                        <div class="w-12 h-12 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center mb-2.5 text-blue-400">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                        </div>
+                        <p class="text-xs sm:text-sm font-semibold text-slate-200">أضف صورة السونار لهذا السؤال في المسار التالي:</p>
+                        <code id="expected-path" dir="ltr" class="mt-1.5 px-3 py-1 rounded-lg bg-slate-800 border border-slate-700 text-amber-300 text-xs sm:text-sm font-mono font-en">
+                            images/q1.jpg
+                        </code>
+                    </div>
+                </div>
+
+                <!-- Question Text (Below Image, LTR English) -->
+                <div dir="ltr" class="text-left font-en px-1">
+                    <h2 id="question-text" class="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-50 leading-snug">
+                        <!-- Injected by JS -->
+                    </h2>
+                </div>
+
+                <!-- Feedback / 4-Second Countdown Banner -->
+                <div id="feedback-banner" class="hidden rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold text-center transition-all">
+                    <!-- Injected by JS -->
+                </div>
+
+                <!-- Answer Options Container (LTR English) -->
+                <div id="options-container" dir="ltr" class="flex flex-col gap-2 font-en mt-0.5">
+                    <!-- Option buttons injected by JS -->
+                </div>
+
+            </main>
+
+            <!-- 3. Bottom Navigation Bar -->
+            <footer class="flex items-center justify-between gap-2.5 pt-0.5">
+                <button id="prev-btn" type="button"
+                    class="flex-1 sm:flex-none sm:min-w-[130px] inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl font-bold text-sm bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                    </svg>
+                    <span>السابق</span>
+                </button>
+
+                <button id="next-btn" type="button"
+                    class="flex-1 sm:flex-none sm:min-w-[140px] inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-xl font-bold text-sm bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
+                    <span id="next-btn-label">التالي</span>
+                    <svg id="next-btn-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                </button>
+            </footer>
+
+        </div>
+
+        <!-- RESULTS VIEW (Hidden until finished) -->
+        <div id="results-view" class="hidden flex-col gap-4 py-2">
+            <!-- Summary Score Card -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 sm:p-6 text-center">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 mb-3">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
+                    </svg>
+                </div>
+                <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">نتيجة الاختبار النهائية</h1>
+                <p id="score-message" class="text-sm text-slate-500 dark:text-slate-400 mt-1">أحسنت! إليك ملخص أدائك</p>
+
+                <div class="mt-4 flex items-baseline justify-center gap-2 font-en" dir="ltr">
+                    <span id="final-score" class="text-4xl sm:text-5xl font-extrabold text-blue-600 dark:text-blue-400">0 / 20</span>
+                    <span id="final-percent" class="text-lg font-bold text-slate-500 dark:text-slate-400">(0%)</span>
+                </div>
+
+                <!-- Breakdown Stats -->
+                <div class="grid grid-cols-3 gap-2.5 mt-5">
+                    <div class="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 rounded-xl p-3">
+                        <div id="stat-correct" class="text-xl font-extrabold text-emerald-700 dark:text-emerald-400 font-en">0</div>
+                        <div class="text-xs font-semibold text-emerald-800 dark:text-emerald-300 mt-0.5">صحيحة</div>
+                    </div>
+                    <div class="bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 rounded-xl p-3">
+                        <div id="stat-wrong" class="text-xl font-extrabold text-rose-700 dark:text-rose-400 font-en">0</div>
+                        <div class="text-xs font-semibold text-rose-800 dark:text-rose-300 mt-0.5">خاطئة</div>
+                    </div>
+                    <div class="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 rounded-xl p-3">
+                        <div id="stat-unanswered" class="text-xl font-extrabold text-amber-700 dark:text-amber-400 font-en">0</div>
+                        <div class="text-xs font-semibold text-amber-800 dark:text-amber-300 mt-0.5">لم يُجب</div>
+                    </div>
+                </div>
+
+                <button id="retake-btn" type="button"
+                    class="mt-5 w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold px-8 py-3 rounded-xl shadow-sm transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    <span>إعادة الاختبار</span>
+                </button>
+            </div>
+
+            <!-- Detailed Review List -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
+                <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-3">مراجعة الإجابات بالتفصيل</h2>
+                <div id="review-list" class="flex flex-col gap-3">
+                    <!-- Review cards injected by JS -->
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /* =========================================================================
+           EDIT YOUR IMAGE PATHS HERE
+           ضع صور السونار داخل مجلد images بجانب ملف HTML، أو عدّل مسار كل صورة مباشرة.
+           مثال: image: "images/q1.jpg"
+        ========================================================================= */
+        const questions = [
+            // Q1
+            {
+                image: "images/q1.jpg",
+                question: "1.",
+                options: [
+                    "A. Anechoic with posterior enhancement",
+                    "B. Anechoic with posterior shadowing .",
+                    "C. Hyperechoic with posterior shadow",
+                    "D. Hyper echoic with posterior enhancement"
+                ],
+                answer: 0
+            },
+            // Q2
+            {
+                image: "images/q2.jpg",
+                question: "2.",
+                options: [
+                    "A. Anechoic with posterior enhancement",
+                    "B. Anechoic with posterior shadowing .",
+                    "C. Hyperechoic with posterior shadow",
+                    "D. Hyper echoic with posterior enhancement."
+                ],
+                answer: 2
+            },
+            // Q3 (4-panel sheet - Panel 4)
+            {
+                image: "images/q3_panel4.jpg",
+                question: "Identify structure (4):",
+                options: [
+                    "A. Anechoic",
+                    "B. hyper echoic.",
+                    "C. iso echoic",
+                    "D. hypoechoic ."
+                ],
+                answer: 0
+            },
+            // Q4 (4-panel sheet - Panel 3)
+            {
+                image: "images/q3_panel3.jpg",
+                question: "Identify structure (3):",
+                options: [
+                    "A. Anechoic",
+                    "B. hyper echoic.",
+                    "C. iso echoic",
+                    "D. hypoechoic ."
+                ],
+                answer: 1
+            },
+            // Q5 (4-panel sheet - Panel 1)
+            {
+                image: "images/q3_panel1.jpg",
+                question: "Identify structure (1):",
+                options: [
+                    "A. Anechoic",
+                    "B. hyper echoic.",
+                    "C. iso echoic",
+                    "D. hypoechoic ."
+                ],
+                answer: 2
+            },
+            // Q6 (4-panel sheet - Panel 2)
+            {
+                image: "images/q3_panel2.jpg",
+                question: "Identify structure (2):",
+                options: [
+                    "A. Anechoic",
+                    "B. hyper echoic.",
+                    "C. iso echoic",
+                    "D. hypoechoic ."
+                ],
+                answer: 3
+            },
+            // Q7
+            {
+                image: "images/q4.jpg",
+                question: "liver lesion seen on ultrasound as:",
+                options: [
+                    "A) A solid mass with uniform echogenicity",
+                    "B) A complex mass with internal debris",
+                    "C) A well-defined cystic lesion with peripheral calcification"
+                ],
+                answer: 2
+            },
+            // Q8
+            {
+                image: "images/q5.jpg",
+                question: "A subphrenic abscess is most commonly visualized on ultrasonography as:",
+                options: [
+                    "A) A crescent-shaped area between the liver and diaphragm",
+                    "B) A hyperechogenic mass located in the liver parenchyma",
+                    "C) A complex area near the gallbladder",
+                    "D) A well-defined hypoechoic lesion in the liver"
+                ],
+                answer: 0
+            },
+            // Q9
+            {
+                image: "images/q6.jpg",
+                question: "Which of the following liver masses can appear as a solitary, well-defined hyperechogenic mass close to the liver capsule on ultrasonography?",
+                options: [
+                    "A) Liver abscess",
+                    "B) Liver hemangioma",
+                    "C) Subphrenic abscess",
+                    "D) Biloma"
+                ],
+                answer: 1
+            },
+            // Q10
+            {
+                image: "images/q7.jpg",
+                question: "Based on the ultrasound image showing a hypoechoic lesion with internal debris and an irregular thick wall, what is the most likely diagnosis?",
+                options: [
+                    "A. Hepatocellular carcinoma",
+                    "B. Pyogenic liver abscess",
+                    "C. Focal nodular hyperplasia",
+                    "D. Liver hemangioma",
+                    "E. Amebic cyst"
+                ],
+                answer: 1
+            },
+            // Q11
+            {
+                image: "images/q8.jpg",
+                question: "The ultrasound image shows multiple, well-defined anechoic cysts of varying sizes in both hepatic lobes. What is the most likely diagnosis?",
+                options: [
+                    "A. Simple hepatic cyst",
+                    "B. Hydatid disease",
+                    "C. Polycystic liver disease",
+                    "D. Pyogenic liver abscess",
+                    "E. Biliary cystadenoma"
+                ],
+                answer: 2
+            },
+            // Q12
+            {
+                image: "images/q9.jpg",
+                question: "What is a characteristic ultrasound finding for hepatocellular carcinoma?",
+                options: [
+                    "a) Smooth outline with homogeneous echogenicity",
+                    "b) Heterogeneous echogenicity with irregular outline",
+                    "c) Small liver with coarse texture",
+                    "d) Thick wall with sludge"
+                ],
+                answer: 1
+            },
+            // Q13
+            {
+                image: "images/q10.jpg",
+                question: "What is a common feature of liver cyst on ultrasonography ?",
+                options: [
+                    "a) Well defined solitary cyst, echo free (anechoic).",
+                    "b) Well defined with internal echoes",
+                    "c) Ill-defined hypoechoic lesion."
+                ],
+                answer: 0
+            },
+            // Q14
+            {
+                image: "images/q11.jpg",
+                question: "Which of the following ultrasound features is most characteristic of a gall bladder?",
+                options: [
+                    "A. contain hypo echoic lesion.",
+                    "B. contain two hyperechoic lesion with acoustic enhancement likely stones.",
+                    "C. contain internal debris ."
+                ],
+                answer: 1
+            },
+            // Q15
+            {
+                image: "images/q12.jpg",
+                question: "34. The diameter of the common bile duct normally ...",
+                options: [
+                    "A. Variable but should not exceed 9 mm",
+                    "B. up to 14 mm",
+                    "C. Less than 15 mm",
+                    "D. less than 7 mm."
+                ],
+                answer: 0
+            },
+            // Q16
+            {
+                image: "images/q13.jpg",
+                question: "The gallbladder Sludge appear as ?",
+                options: [
+                    "A. Mobile internal echo without shadowing.",
+                    "B. Mobile internal echo with shadowing .",
+                    "C. Non mobile internal echo",
+                    "D. Non mobile internal echo with shadowing."
+                ],
+                answer: 0
+            },
+            // Q17
+            {
+                image: "images/q14.jpg",
+                question: "Normal gallbladder walls thickness",
+                options: [
+                    "A. less than 3 mm and 1 mm when distended.",
+                    "B. more than 4mm and 2 mm when distended",
+                    "C. less than 5mm and 3 mm when distended."
+                ],
+                answer: 0
+            },
+            // Q18
+            {
+                image: "images/q15.jpg",
+                question: "In acute cholecystitis, the gallbladder may show:",
+                options: [
+                    "A) One or more gallstones",
+                    "B) Edematous and thickened walls",
+                    "C) Pain in the right upper abdomen",
+                    "D) All of the above"
+                ],
+                answer: 3
+            },
+            // Q19
+            {
+                image: "images/q16.jpg",
+                question: "A peri-splenic hematoma is:",
+                options: [
+                    "A) A well-defined, cystic lesion",
+                    "B) Anechoic with sharp borders",
+                    "C) A complex, echo-free area at the periphery of the spleen",
+                    "D) A solid, hypervascular mass"
+                ],
+                answer: 2
+            },
+            // Q20
+            {
+                image: "images/q17.jpg",
+                question: "The presence of a solitary cyst in the spleen is most commonly associated with:",
+                options: [
+                    "A) Hydatid disease",
+                    "B) Splenic abscess",
+                    "C) Chronic splenomegaly",
+                    "D) Simple splenic cyst"
+                ],
+                answer: 3
+            }
+        ];
+
+        /* =========================================================================
+           APP STATE
+        ========================================================================= */
+        const QUESTION_TIME = 60; // seconds per question
+        const REVEAL_DELAY = 4;   // seconds to wait before revealing correct answer after a wrong pick
+
+        let currentIndex = 0;
+        let timerInterval = null;
+        let revealInterval = null;
+        let timeLeft = QUESTION_TIME;
+
+        // Per-question state preservation
+        // selected: null (unanswered), or option index (0, 1, 2...)
+        // timedOut: boolean
+        // revealed: boolean (whether the correct answer has been highlighted)
+        let userStates = questions.map(() => ({
+            selected: null,
+            timedOut: false,
+            revealed: false
+        }));
+
+        /* =========================================================================
+           DOM ELEMENTS
+        ========================================================================= */
+        const quizView = document.getElementById('quiz-view');
+        const resultsView = document.getElementById('results-view');
+        const currentQNum = document.getElementById('current-q-num');
+        const totalQNum = document.getElementById('total-q-num');
+        const timerBadge = document.getElementById('timer-badge');
+        const timerText = document.getElementById('timer-text');
+        const timerBar = document.getElementById('timer-bar');
+        const questionImage = document.getElementById('question-image');
+        const imagePlaceholder = document.getElementById('image-placeholder');
+        const expectedPath = document.getElementById('expected-path');
+        const questionText = document.getElementById('question-text');
+        const feedbackBanner = document.getElementById('feedback-banner');
+        const optionsContainer = document.getElementById('options-container');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const nextBtnLabel = document.getElementById('next-btn-label');
+        const nextBtnIcon = document.getElementById('next-btn-icon');
+        const retakeBtn = document.getElementById('retake-btn');
+        const themeToggle = document.getElementById('theme-toggle');
+        const sunIcon = document.getElementById('sun-icon');
+        const moonIcon = document.getElementById('moon-icon');
+
+        /* =========================================================================
+           THEME HANDLING (Light / Dark)
+        ========================================================================= */
+        function initTheme() {
+            const saved = localStorage.getItem('us_quiz_theme');
+            if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+            }
+        }
+
+        themeToggle.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('us_quiz_theme', isDark ? 'dark' : 'light');
+            sunIcon.classList.toggle('hidden', !isDark);
+            moonIcon.classList.toggle('hidden', isDark);
+        });
+
+        /* =========================================================================
+           IMAGE ERROR FALLBACK
+        ========================================================================= */
+        function handleImageError(img) {
+            img.classList.add('hidden');
+            imagePlaceholder.classList.remove('hidden');
+            const q = questions[currentIndex];
+            expectedPath.textContent = q.image;
+        }
+
+        /* =========================================================================
+           TIMERS
+        ========================================================================= */
+        function clearTimers() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            if (revealInterval) {
+                clearInterval(revealInterval);
+                revealInterval = null;
+            }
+        }
+
+        function updateTimerUI(seconds) {
+            timerText.textContent = `${seconds}s`;
+            const pct = Math.max(0, (seconds / QUESTION_TIME) * 100);
+            timerBar.style.width = `${pct}%`;
+
+            // Color states: green -> amber -> red
+            timerBadge.className = "flex items-center gap-1.5 border px-3 py-1 rounded-xl font-bold text-sm sm:text-base font-en transition-colors ";
+            if (seconds > 20) {
+                timerBadge.className += "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300";
+                timerBar.className = "timer-bar h-full bg-emerald-500 rounded-full";
+            } else if (seconds > 10) {
+                timerBadge.className += "bg-amber-50 dark:bg-amber-950/60 border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300";
+                timerBar.className = "timer-bar h-full bg-amber-500 rounded-full";
+            } else {
+                timerBadge.className += "bg-rose-50 dark:bg-rose-950/60 border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300";
+                timerBar.className = "timer-bar h-full bg-rose-500 rounded-full";
+            }
+        }
+
+        function startQuestionTimer() {
+            clearTimers();
+            timeLeft = QUESTION_TIME;
+            updateTimerUI(timeLeft);
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerUI(timeLeft);
+
+                if (timeLeft <= 0) {
+                    clearTimers();
+                    // Mark unanswered / timed out and advance automatically
+                    userStates[currentIndex].timedOut = true;
+                    userStates[currentIndex].revealed = true;
+                    if (currentIndex < questions.length - 1) {
+                        currentIndex++;
+                        renderQuestion();
+                    } else {
+                        showResults();
+                    }
+                }
+            }, 1000);
+        }
+
+        /* =========================================================================
+           FEEDBACK BANNER HELPER
+        ========================================================================= */
+        function showBanner(text, type) {
+            feedbackBanner.classList.remove('hidden');
+            feedbackBanner.textContent = text;
+            feedbackBanner.className = "rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold text-center transition-all ";
+            if (type === 'correct') {
+                feedbackBanner.className += "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800";
+            } else if (type === 'wrong') {
+                feedbackBanner.className += "bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800";
+            } else {
+                feedbackBanner.className += "bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800";
+            }
+        }
+
+        function hideBanner() {
+            feedbackBanner.classList.add('hidden');
+        }
+
+        /* =========================================================================
+           OPTION STYLING HELPER
+        ========================================================================= */
+        function applyOptionStyles(qIndex) {
+            const q = questions[qIndex];
+            const state = userStates[qIndex];
+            const buttons = optionsContainer.querySelectorAll('button');
+            const isLocked = state.selected !== null || state.timedOut;
+
+            buttons.forEach((btn, idx) => {
+                btn.disabled = isLocked;
+                btn.className = "option-btn w-full text-left px-3.5 py-3 rounded-xl border text-sm sm:text-base font-medium leading-snug ";
+
+                if (!isLocked) {
+                    btn.className += "bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:bg-blue-50 dark:hover:bg-blue-950/40 hover:border-blue-400 dark:hover:border-blue-500 cursor-pointer";
+                } else {
+                    const isSelected = state.selected === idx;
+                    const isCorrect = q.answer === idx;
+
+                    if (isSelected && isCorrect) {
+                        btn.className += "bg-emerald-100 dark:bg-emerald-950/80 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-semibold";
+                    } else if (isSelected && !isCorrect) {
+                        btn.className += "bg-rose-100 dark:bg-rose-950/80 border-rose-500 text-rose-900 dark:text-rose-200 font-semibold";
+                    } else if (isCorrect && state.revealed) {
+                        btn.className += "bg-emerald-100 dark:bg-emerald-950/80 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-semibold ring-2 ring-emerald-400/40";
+                    } else {
+                        btn.className += "bg-slate-50/70 dark:bg-slate-800/40 border-slate-200/70 dark:border-slate-800 text-slate-400 dark:text-slate-500";
+                    }
+                }
+            });
+        }
+
+        /* =========================================================================
+           HANDLE OPTION CLICK
+        ========================================================================= */
+        function selectOption(optionIndex) {
+            const state = userStates[currentIndex];
+            if (state.selected !== null || state.timedOut) return;
+
+            clearTimers(); // Stop countdown immediately
+            state.selected = optionIndex;
+
+            const q = questions[currentIndex];
+            if (optionIndex === q.answer) {
+                state.revealed = true;
+                applyOptionStyles(currentIndex);
+                showBanner("إجابة صحيحة! أحسنت ✅", "correct");
+            } else {
+                // Wrong: highlight selected in red, wait 4 seconds, then reveal correct answer
+                state.revealed = false;
+                applyOptionStyles(currentIndex);
+                let remaining = REVEAL_DELAY;
+                showBanner(`إجابة خاطئة ❌ — سيتم إظهار الإجابة الصحيحة خلال ${remaining} ثوانٍ...`, "wrong");
+
+                revealInterval = setInterval(() => {
+                    remaining--;
+                    if (remaining > 0) {
+                        showBanner(`إجابة خاطئة ❌ — سيتم إظهار الإجابة الصحيحة خلال ${remaining} ثوانٍ...`, "wrong");
+                    } else {
+                        clearInterval(revealInterval);
+                        revealInterval = null;
+                        state.revealed = true;
+                        applyOptionStyles(currentIndex);
+                        showBanner("تم إظهار الإجابة الصحيحة باللون الأخضر ✅", "correct");
+                    }
+                }, 1000);
+            }
+        }
+
+        /* =========================================================================
+           RENDER CURRENT QUESTION
+        ========================================================================= */
+        function renderQuestion() {
+            clearTimers();
+            const q = questions[currentIndex];
+            const state = userStates[currentIndex];
+
+            // Header counters
+            currentQNum.textContent = currentIndex + 1;
+            totalQNum.textContent = questions.length;
+
+            // Image
+            imagePlaceholder.classList.add('hidden');
+            questionImage.classList.remove('hidden');
+            questionImage.src = q.image;
+            expectedPath.textContent = q.image;
+
+            // Question text
+            questionText.textContent = q.question;
+
+            // Options
+            optionsContainer.innerHTML = '';
+            q.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = optText;
+                btn.addEventListener('click', () => selectOption(idx));
+                optionsContainer.appendChild(btn);
+            });
+
+            // Handle timer & banner depending on preserved state
+            if (state.selected === null && !state.timedOut) {
+                hideBanner();
+                startQuestionTimer();
+            } else {
+                timerText.textContent = "—";
+                timerBar.style.width = "0%";
+                timerBadge.className = "flex items-center gap-1.5 border px-3 py-1 rounded-xl font-bold text-sm sm:text-base font-en bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400";
+                
+                if (state.timedOut && state.selected === null) {
+                    state.revealed = true;
+                    showBanner("انتهى الوقت (60 ثانية) — الإجابة الصحيحة موضحة باللون الأخضر", "timeout");
+                } else if (state.selected === q.answer) {
+                    showBanner("إجابة صحيحة! أحسنت ✅", "correct");
+                } else {
+                    state.revealed = true;
+                    showBanner("إجابة خاطئة ❌ — الإجابة الصحيحة موضحة باللون الأخضر", "wrong");
+                }
+            }
+
+            applyOptionStyles(currentIndex);
+
+            // Navigation Buttons
+            prevBtn.disabled = currentIndex === 0;
+            if (currentIndex === questions.length - 1) {
+                nextBtnLabel.textContent = "إنهاء الاختبار";
+                nextBtn.className = "flex-1 sm:flex-none sm:min-w-[140px] inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-xl font-bold text-sm bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition";
+                nextBtnIcon.classList.add('hidden');
+            } else {
+                nextBtnLabel.textContent = "التالي";
+                nextBtn.className = "flex-1 sm:flex-none sm:min-w-[140px] inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-xl font-bold text-sm bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition";
+                nextBtnIcon.classList.remove('hidden');
+            }
+        }
+
+        /* =========================================================================
+           NAVIGATION EVENTS
+        ========================================================================= */
+        prevBtn.addEventListener('click', () => {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentIndex < questions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        });
+
+        /* =========================================================================
+           RESULTS & REVIEW
+        ========================================================================= */
+        function showResults() {
+            clearTimers();
+            quizView.classList.add('hidden');
+            resultsView.classList.remove('hidden');
+            resultsView.classList.add('flex');
+
+            let correct = 0;
+            let wrong = 0;
+            let unanswered = 0;
+
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = '';
+
+            questions.forEach((q, i) => {
+                const state = userStates[i];
+                const isCorrect = state.selected === q.answer;
+                const isUnanswered = state.selected === null;
+
+                if (isUnanswered) unanswered++;
+                else if (isCorrect) correct++;
+                else wrong++;
+
+                const card = document.createElement('div');
+                card.className = "rounded-xl border p-3.5 text-sm " + (
+                    isCorrect
+                        ? "bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900"
+                        : isUnanswered
+                            ? "bg-amber-50/60 dark:bg-amber-950/20 border-amber-200 dark:border-amber-900"
+                            : "bg-rose-50/60 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900"
+                );
+
+                const statusBadge = isCorrect
+                    ? '<span class="text-xs font-bold text-emerald-700 dark:text-emerald-400">✅ صحيحة</span>'
+                    : isUnanswered
+                        ? '<span class="text-xs font-bold text-amber-700 dark:text-amber-400">⏱ لم يُجب</span>'
+                        : '<span class="text-xs font-bold text-rose-700 dark:text-rose-400">❌ خاطئة</span>';
+
+                const userAnswerText = isUnanswered ? "لا توجد إجابة" : q.options[state.selected];
+                const correctAnswerText = q.options[q.answer];
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="font-bold text-slate-700 dark:text-slate-200">سؤال ${i + 1}</span>
+                        ${statusBadge}
+                    </div>
+                    <p dir="ltr" class="font-en font-semibold text-slate-900 dark:text-slate-100 text-left mb-2">${q.question}</p>
+                    <div class="flex flex-col gap-1 text-xs sm:text-sm">
+                        <div class="flex flex-wrap gap-1.5 items-baseline">
+                            <span class="text-slate-500 dark:text-slate-400 font-semibold">إجابتك:</span>
+                            <span dir="ltr" class="font-en font-medium ${isCorrect ? 'text-emerald-700 dark:text-emerald-300' : isUnanswered ? 'text-amber-700 dark:text-amber-300' : 'text-rose-700 dark:text-rose-300'}">${userAnswerText}</span>
+                        </div>
+                        ${!isCorrect ? `
+                        <div class="flex flex-wrap gap-1.5 items-baseline">
+                            <span class="text-slate-500 dark:text-slate-400 font-semibold">الصحيحة:</span>
+                            <span dir="ltr" class="font-en font-semibold text-emerald-700 dark:text-emerald-300">${correctAnswerText}</span>
+                        </div>` : ''}
+                    </div>
+                `;
+                reviewList.appendChild(card);
+            });
+
+            const total = questions.length;
+            const pct = Math.round((correct / total) * 100);
+            document.getElementById('final-score').textContent = `${correct} / ${total}`;
+            document.getElementById('final-percent').textContent = `(${pct}%)`;
+            document.getElementById('stat-correct').textContent = correct;
+            document.getElementById('stat-wrong').textContent = wrong;
+            document.getElementById('stat-unanswered').textContent = unanswered;
+
+            const scoreMsg = document.getElementById('score-message');
+            if (pct >= 90) scoreMsg.textContent = "ممتاز جداً! أداء رائع ومتمكن 👏";
+            else if (pct >= 75) scoreMsg.textContent = "جيد جداً! مستواك ممتاز، استمر 💪";
+            else if (pct >= 50) scoreMsg.textContent = "جيد، لكن يفضّل مراجعة الأخطاء أعلاه 📚";
+            else scoreMsg.textContent = "حاول مرة أخرى بعد مراجعة الإجابات الصحيحة 🔄";
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        retakeBtn.addEventListener('click', () => {
+            currentIndex = 0;
+            userStates = questions.map(() => ({
+                selected: null,
+                timedOut: false,
+                revealed: false
+            }));
+            resultsView.classList.add('hidden');
+            resultsView.classList.remove('flex');
+            quizView.classList.remove('hidden');
+            renderQuestion();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        /* =========================================================================
+           START IMMEDIATELY ON QUESTION 1
+        ========================================================================= */
+        initTheme();
+        renderQuestion();
+    </script>
+</body>
+</html>
